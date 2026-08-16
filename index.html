@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MBTI로 포켓몬 찾기</title>
+<style>
+  :root{
+    --cream: #FFF8E1;
+    --cream-deep: #FFF1C1;
+    --yellow: #FFC94A;
+    --yellow-deep: #F5A623;
+    --brown: #7A5B2E;
+    --brown-soft: #A9803D;
+    --white: #FFFFFF;
+    --shadow: rgba(122, 91, 46, 0.18);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 20% 10%, var(--cream-deep), var(--cream) 60%);
+    font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    color: var(--brown);
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 720px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--brown);
+    font-weight: 800;
+    font-size: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  h1 {
+    font-size: 34px;
+    margin: 0 0 10px;
+    font-weight: 900;
+    color: var(--brown);
+  }
+
+  header p {
+    font-size: 17px;
+    color: var(--brown-soft);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 520px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .mbti-btn {
+    background: var(--white);
+    border: 3px solid var(--yellow);
+    border-radius: 18px;
+    padding: 18px 8px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--brown);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 4px 0 var(--shadow);
+  }
+
+  .mbti-btn:hover {
+    background: var(--yellow);
+    transform: translateY(-3px);
+  }
+
+  .mbti-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 var(--shadow);
+  }
+
+  .result {
+    display: none;
+    margin-top: 32px;
+    background: var(--white);
+    border-radius: 28px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 8px 0 var(--shadow);
+    border: 3px solid var(--yellow-deep);
+    animation: pop 0.35s ease;
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .result.show { display: block; }
+
+  .result-mbti {
+    display: inline-block;
+    background: var(--cream-deep);
+    color: var(--brown-soft);
+    font-weight: 800;
+    font-size: 15px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+
+  .emoji {
+    font-size: 96px;
+    line-height: 1;
+    margin: 6px 0 10px;
+  }
+
+  .pokemon-name {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--brown);
+    margin-bottom: 14px;
+  }
+
+  .reason {
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--brown-soft);
+    text-align: left;
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin: 0 auto 20px;
+    max-width: 480px;
+  }
+
+  .match-box {
+    background: var(--yellow);
+    border-radius: 18px;
+    padding: 16px 18px;
+    margin-bottom: 24px;
+  }
+
+  .match-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--brown);
+    margin-bottom: 8px;
+  }
+
+  .match-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--brown);
+  }
+
+  .match-emoji {
+    font-size: 40px;
+  }
+
+  .retry-btn {
+    background: var(--brown);
+    color: var(--cream);
+    border: none;
+    border-radius: 999px;
+    padding: 14px 32px;
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #4f3a1e;
+    transition: transform 0.15s ease;
+  }
+
+  .retry-btn:hover { transform: translateY(-2px); }
+  .retry-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #4f3a1e; }
+
+  footer {
+    text-align: center;
+    margin-top: 36px;
+    font-size: 13px;
+    color: var(--brown-soft);
+    opacity: 0.7;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">TYPE × POKÉMON</span>
+    <h1>🍯 MBTI로 포켓몬 찾기</h1>
+    <p>내 MBTI 유형을 골라보세요.<br>나와 꼭 닮은 포켓몬을 찾아드릴게요!</p>
+  </header>
+
+  <div class="grid" id="mbtiGrid"></div>
+
+  <div class="result" id="result">
+    <div class="result-mbti" id="resultMbti"></div>
+    <div class="emoji" id="resultEmoji"></div>
+    <div class="pokemon-name" id="resultName"></div>
+    <div class="reason" id="resultReason"></div>
+
+    <div class="match-box">
+      <div class="match-title">✨ 잘 맞는 궁합 유형</div>
+      <div class="match-content">
+        <span class="match-emoji" id="matchEmoji"></span>
+        <span id="matchText"></span>
+      </div>
+    </div>
+
+    <button class="retry-btn" id="retryBtn">🔄 다시 고르기</button>
+  </div>
+
+  <footer>재미로 보는 MBTI × 포켓몬 궁합이에요 🌼</footer>
+</div>
+
+<script>
+  const data = {
+    INTJ: { name: "뮤츠", emoji: "🟣", reason: "차갑고 압도적인 능력으로 스스로 완벽을 추구하는 고독한 전략가예요. 남에게 쉽게 곁을 내주지 않지만, 속으로는 늘 몇 수 앞을 내다보고 있어요.", match: "ENFP" },
+    INTP: { name: "로토무", emoji: "🔌", reason: "호기심이 끝이 없어서 새로운 지식과 원리를 파고드는 걸 좋아해요. 다양한 폼으로 변신하며 실험하는 모습이 이론과 아이디어에 몰두하는 INTP를 꼭 닮았어요.", match: "ENTJ" },
+    ENTJ: { name: "리자몽", emoji: "🔥", reason: "강력한 카리스마와 추진력으로 무리를 이끄는 타고난 리더예요. 목표가 생기면 거침없이 밀어붙이는 열정이 ENTJ와 완벽히 맞아떨어져요.", match: "INTP" },
+    ENTP: { name: "뮤", emoji: "💫", reason: "장난기 가득한 얼굴로 늘 새로운 가능성을 실험하는 자유로운 영혼이에요. 틀에 얽매이지 않고 아이디어를 이리저리 굴려보는 게 딱 ENTP 스타일이에요.", match: "INFJ" },
+    INFJ: { name: "라프라스", emoji: "🌊", reason: "조용하지만 다정하게 주변을 살피고 이끄는 따뜻한 수호자예요. 남을 등에 태우고 묵묵히 나아가는 모습이 깊은 통찰과 배려를 지닌 INFJ와 닮았어요.", match: "ENTP" },
+    INFP: { name: "이브이", emoji: "🦊", reason: "아직 정해지지 않은 무한한 가능성을 품고 자신만의 길을 찾아가요. 감수성이 풍부하고 자신의 가치관을 소중히 여기는 점이 INFP와 꼭 맞아요.", match: "ENFJ" },
+    ENFJ: { name: "루카리오", emoji: "💙", reason: "상대의 마음(아우라)까지 세심하게 읽어내는 다정한 멘토예요. 동료를 이끌고 성장시키는 데서 보람을 느끼는 모습이 ENFJ와 똑 닮았어요.", match: "INFP" },
+    ENFP: { name: "피카츄", emoji: "⚡", reason: "밝은 에너지로 주변 분위기를 순식간에 띄우는 인싸예요. 호기심 많고 사람들과 어울리는 걸 좋아하는 점이 ENFP의 매력과 그대로 닮았어요.", match: "INTJ" },
+    ISTJ: { name: "메타그로스", emoji: "🔩", reason: "정밀한 계산과 확고한 원칙으로 흔들림 없이 움직이는 신뢰의 상징이에요. 맡은 일은 끝까지 책임지는 우직함이 ISTJ와 잘 어울려요.", match: "ESFP" },
+    ISFJ: { name: "곤율거니", emoji: "🍼", reason: "누구보다 헌신적으로 주변을 살피고 돌보는 다정한 살림꾼이에요. 조용히 남을 챙기는 세심함이 ISFJ의 따뜻한 마음씨와 꼭 맞아요.", match: "ESTP" },
+    ESTJ: { name: "강철톤", emoji: "⛓️", reason: "체계적이고 단단한 태도로 조직을 이끄는 든든한 관리자예요. 규칙과 효율을 중시하며 맡은 일을 확실하게 해내는 점이 ESTJ와 닮았어요.", match: "ISFP" },
+    ESFJ: { name: "밀로틱", emoji: "🌸", reason: "우아하고 사교적인 매력으로 주변과 조화를 이루는 인기쟁이예요. 사람들 사이의 분위기를 살피고 챙기는 다정함이 ESFJ와 잘 맞아요.", match: "ISTP" },
+    ISTP: { name: "폴리곤", emoji: "🖥️", reason: "기계처럼 정교하게 문제를 분석하고 손으로 직접 해결하는 실용주의자예요. 말보다 행동으로 보여주는 담백함이 ISTP와 꼭 닮았어요.", match: "ESFJ" },
+    ISFP: { name: "블래키", emoji: "🌙", reason: "조용히 자신만의 감성으로 예술적인 매력을 뽐내는 자유로운 영혼이에요. 남들과 다른 자기만의 스타일을 지키는 점이 ISFP와 잘 어울려요.", match: "ESTJ" },
+    ESTP: { name: "윈디", emoji: "🐕", reason: "빠르고 대담하게 몸으로 부딪히며 앞으로 나아가는 승부사예요. 망설임보다 행동이 먼저인 화끈한 성격이 ESTP와 똑 닮았어요.", match: "ISFJ" },
+    ESFP: { name: "삐삐", emoji: "🎤", reason: "사랑스러운 매력으로 무대 위에서 빛나는 타고난 인기스타예요. 즉흥적이고 사람들과 함께 즐거움을 나누는 걸 좋아하는 점이 ESFP와 잘 맞아요.", match: "ISTJ" }
+  };
+
+  const grid = document.getElementById('mbtiGrid');
+  const result = document.getElementById('result');
+
+  Object.keys(data).forEach(type => {
+    const btn = document.createElement('button');
+    btn.className = 'mbti-btn';
+    btn.textContent = type;
+    btn.addEventListener('click', () => showResult(type));
+    grid.appendChild(btn);
+  });
+
+  function showResult(type) {
+    const info = data[type];
+    const matchInfo = data[info.match];
+
+    document.getElementById('resultMbti').textContent = type;
+    document.getElementById('resultEmoji').textContent = info.emoji;
+    document.getElementById('resultName').textContent = info.name;
+    document.getElementById('resultReason').textContent = info.reason;
+    document.getElementById('matchEmoji').textContent = matchInfo ? matchInfo.emoji : '';
+    document.getElementById('matchText').textContent = matchInfo
+      ? `${info.match} 유형의 "${matchInfo.name}"와(과) 잘 통해요!`
+      : '';
+
+    result.classList.add('show');
+    grid.style.display = 'none';
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  document.getElementById('retryBtn').addEventListener('click', () => {
+    result.classList.remove('show');
+    grid.style.display = 'grid';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
